@@ -1,0 +1,155 @@
+/* ==========================================
+   三宝AI记账 - 主题系统
+   ========================================== */
+
+/* ---------- 内置主题 ---------- */
+.theme-blue {
+    --primary: #4A90D9;
+    --primary-light: #6BA8E8;
+    --primary-dark: #3570B0;
+    --bg: #F5F7FA;
+    --card-bg: #FFFFFF;
+    --text: #2C3E50;
+    --text-secondary: #7F8C8D;
+    --border: #E8ECF0;
+}
+
+.theme-green {
+    --primary: #27AE60;
+    --primary-light: #52C77A;
+    --primary-dark: #1E8449;
+    --bg: #F0FAF4;
+    --card-bg: #FFFFFF;
+    --text: #2C3E50;
+    --text-secondary: #6B8E7A;
+    --border: #D8EEE2;
+}
+
+.theme-purple {
+    --primary: #8E44AD;
+    --primary-light: #AF5CCF;
+    --primary-dark: #6C3483;
+    --bg: #F5F0FA;
+    --card-bg: #FFFFFF;
+    --text: #2C3E50;
+    --text-secondary: #8E7B9A;
+    --border: #E2D8EE;
+}
+
+.theme-orange {
+    --primary: #E67E22;
+    --primary-light: #F0A04A;
+    --primary-dark: #CA6F1E;
+    --bg: #FEF9F0;
+    --card-bg: #FFFFFF;
+    --text: #2C3E50;
+    --text-secondary: #A68B6A;
+    --border: #F0E4D0;
+}
+
+.theme-rose {
+    --primary: #E84393;
+    --primary-light: #F06AB0;
+    --primary-dark: #C0357A;
+    --bg: #FEF0F6;
+    --card-bg: #FFFFFF;
+    --text: #2C3E50;
+    --text-secondary: #A87A8E;
+    --border: #F0D8E4;
+}
+
+.theme-dark {
+    --primary: #5DADE2;
+    --primary-light: #85C1E9;
+    --primary-dark: #3498DB;
+    --bg: #1A1D23;
+    --card-bg: #2C2F36;
+    --text: #E8E8E8;
+    --text-secondary: #9E9E9E;
+    --border: #3E4148;
+}
+
+/* 深色模式特殊处理 */
+.theme-dark .nav-btn i,
+.theme-dark .nav-btn span {
+    color: var(--text-secondary);
+}
+
+.theme-dark .nav-btn.active i,
+.theme-dark .nav-btn.active span {
+    color: var(--primary);
+}
+
+.theme-dark .amount-input {
+    color: var(--text);
+}
+
+.theme-dark .amount-input::placeholder {
+    color: #555;
+}
+
+.theme-dark .category-btn i,
+.theme-dark .category-btn span {
+    color: var(--text-secondary);
+}
+
+.theme-dark .category-btn.selected i,
+.theme-dark .category-btn.selected span {
+    color: var(--primary);
+}
+
+.theme-dark .ai-record-btn {
+    background: #1A3A4A;
+    border-color: #2A5A6A;
+    color: var(--primary);
+}
+
+.theme-dark .ai-record-btn:hover {
+    background: #1A4A5A;
+}
+
+.theme-dark .ai-input {
+    background: #1A1D23;
+    color: var(--text);
+}
+
+/* ---------- 自定义背景主题 ---------- */
+.theme-custom {
+    --primary: #4A90D9;
+    --primary-light: #6BA8E8;
+    --primary-dark: #3570B0;
+    --bg: rgba(245, 247, 250, 0.9);
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --text: #2C3E50;
+    --text-secondary: #7F8C8D;
+    --border: rgba(232, 236, 240, 0.8);
+}
+
+.theme-custom .bottom-nav {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.theme-custom .page-header {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+}
+
+.theme-custom .card {
+    background: var(--card-bg);
+    backdrop-filter: blur(4px);
+}
+
+/* ---------- 主题颜色预览 ---------- */
+.theme-blue-preview { background: #4A90D9; }
+.theme-green-preview { background: #27AE60; }
+.theme-purple-preview { background: #8E44AD; }
+.theme-orange-preview { background: #E67E22; }
+.theme-rose-preview { background: #E84393; }
+.theme-dark-preview { background: #2C2F36; }
+
+/* 自定义背景预览 */
+.theme-custom-preview { 
+    background-size: cover !important; 
+    background-position: center !important; 
+}

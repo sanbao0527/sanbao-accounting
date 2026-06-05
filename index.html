@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4A90D9">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>三宝AI记账</title>
+    
+    <!-- 字体图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 样式 -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 主题 -->
+    <link rel="stylesheet" href="css/themes.css">
+</head>
+<body>
+    <div id="app">
+        <!-- ==================== 底部导航 ==================== -->
+        <nav id="bottomNav" class="bottom-nav">
+            <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+                <i class="fas fa-home"></i>
+                <span>首页</span>
+            </button>
+            <button class="nav-btn" data-tab="add" onclick="switchTab('add')">
+                <i class="fas fa-plus-circle"></i>
+                <span>记账</span>
+            </button>
+            <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+                <i class="fas fa-chart-pie"></i>
+                <span>统计</span>
+            </button>
+            <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+                <i class="fas fa-cog"></i>
+                <span>设置</span>
+            </button>
+        </nav>
+
+        <!-- ==================== 页面容器 ==================== -->
+        <div id="pageContainer" class="page-container">
+            
+            <!-- ========== 首页 ========== -->
+            <div id="page-home" class="page active">
+                <div class="page-header">
+                    <h1>三宝AI记账</h1>
+                    <button class="header-btn" onclick="syncData()" title="同步">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </button>
+                </div>
+                
+                <!-- 月度概览卡片 -->
+                <div class="month-summary card" id="monthSummary">
+                    <div class="summary-row">
+                        <span class="summary-label">本月支出</span>
+                        <span class="summary-amount expense" id="monthExpense">¥0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">本月收入</span>
+                        <span class="summary-amount income" id="monthIncome">¥0.00</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="budget-progress" id="budgetProgressContainer">
+                        <!-- 预算进度条由JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 快捷记账按钮 -->
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="switchTab('add')">
+                        <i class="fas fa-plus-circle"></i> 记一笔
+                    </button>
+                    <button class="quick-btn" onclick="switchTab('stats')">
+                        <i class="fas fa-chart-bar"></i> 看报表
+                    </button>
+                </div>
+
+                <!-- 近期流水 -->
+                <div class="section-title">最近记录</div>
+                <div class="recent-records" id="recentRecords">
+                    <!-- 由JS动态生成 -->
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>还没有记账记录，点击"记一笔"开始吧！</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 记账页 ========== -->
+            <div id="page-add" class="page">
+                <div class="page-header">
+                    <h1>记一笔</h1>
+                </div>
+
+                <!-- 金额输入 -->
+                <div class="amount-input-container">
+                    <span class="currency-symbol">¥</span>
+                    <input type="text" id="amountInput" class="amount-input" placeholder="0.00" inputmode="decimal" autofocus>
+                </div>
+
+                <!-- 类型切换 -->
+                <div class="type-toggle">
+                    <button class="type-btn expense active" onclick="setRecordType('expense')">支出</button>
+                    <button class="type-btn income" onclick="setRecordType('income')">收入</button>
+                </div>
+
+                <!-- 分类选择 -->
+                <div class="section-title">选择分类</div>
+                <div class="category-grid" id="categoryGrid">
+                    <!-- 由JS动态生成分类按钮 -->
+                </div>
+
+                <!-- 自定义分类输入 -->
+                <div class="custom-category">
+                    <input type="text" id="customCategoryInput" placeholder="输入自定义分类..." maxlength="10">
+                    <button class="btn-small" onclick="addCustomCategory()">添加</button>
+                </div>
+
+                <!-- 备注输入 -->
+                <div class="remark-input">
+                    <i class="fas fa-pen"></i>
+                    <input type="text" id="remarkInput" placeholder="添加备注（选填）" maxlength="50">
+                </div>
+
+                <!-- 日期时间 -->
+                <div class="date-picker">
+                    <i class="fas fa-calendar"></i>
+                    <input type="date" id="dateInput">
+                </div>
+                <div class="time-picker">
+                    <i class="fas fa-clock"></i>
+                    <input type="time" id="timeInput" step="1">
+                    <button class="time-now-btn" onclick="setCurrentTime()" title="设为当前时间">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+
+                <!-- AI记账按钮 -->
+                <button class="ai-record-btn" onclick="showAIDialog()">
+                    <i class="fas fa-robot"></i> AI智能记账
+                </button>
+
+                <!-- 保存按钮 -->
+                <button class="save-btn" onclick="handleSaveRecord()">
+                    <i class="fas fa-check"></i> 保存
+                </button>
+            </div>
+
+            <!-- ========== 统计页 ========== -->
+            <div id="page-stats" class="page">
+                <div class="page-header">
+                    <h1>统计报表</h1>
+                    <select id="statsMonth" class="month-select" onchange="renderStats()">
+                        <!-- 由JS动态生成月份选项 -->
+                    </select>
+                </div>
+
+                <!-- 收支概览 -->
+                <div class="stats-summary card">
+                    <div class="stats-row">
+                        <div class="stats-item">
+                            <span class="stats-label">支出</span>
+                            <span class="stats-value expense" id="statsExpense">¥0</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">收入</span>
+                            <span class="stats-value income" id="statsIncome">¥0</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">笔数</span>
+                            <span class="stats-value" id="statsCount">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图表切换标签 -->
+                <div class="chart-tabs">
+                    <button class="chart-tab expense active" data-chart="expense" onclick="switchChartTab('expense')">支出分布</button>
+                    <button class="chart-tab income" data-chart="income" onclick="switchChartTab('income')">收入分布</button>
+                </div>
+
+                <!-- 支出分布图 -->
+                <div class="chart-container" id="chartExpenseContainer">
+                    <!-- 由JS生成 -->
+                </div>
+
+                <!-- 收入分布图 -->
+                <div class="chart-container" id="chartIncomeContainer" style="display:none">
+                    <!-- 由JS生成 -->
+                </div>
+            </div>
+
+            <!-- ========== 设置页 ========== -->
+            <div id="page-settings" class="page">
+                <div class="page-header">
+                    <h1>设置</h1>
+                </div>
+
+                <!-- 主题切换 -->
+                <div class="settings-section">
+                    <div class="section-title">主题颜色</div>
+                    <div class="theme-grid" id="themeGrid">
+                        <!-- 由JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 预算管理 -->
+                <div class="settings-section">
+                    <div class="section-title">预算管理</div>
+                    <div id="budgetList" class="budget-list">
+                        <!-- 由JS动态生成 -->
+                    </div>
+                    <button class="btn-secondary" onclick="addBudgetCat()">
+                        <i class="fas fa-plus"></i> 添加预算分类
+                    </button>
+                </div>
+
+                <!-- 背景设置 -->
+                <div class="settings-section" id="bgSettingsSection">
+                    <div class="section-title">背景图片设置</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn-secondary" onclick="adjustBgSize('cover')" style="flex:1;min-width:80px">
+                            <i class="fas fa-expand"></i> 填充
+                        </button>
+                        <button class="btn-secondary" onclick="adjustBgSize('contain')" style="flex:1;min-width:80px">
+                            <i class="fas fa-compress"></i> 适应
+                        </button>
+                        <button class="btn-secondary" onclick="adjustBgSize('100% 100%')" style="flex:1;min-width:80px">
+                            <i class="fas fa-arrows-alt"></i> 拉伸
+                        </button>
+                        <button class="btn-secondary" onclick="clearCustomBg()" style="flex:1;min-width:80px">
+                            <i class="fas fa-trash"></i> 清除背景
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 分类管理 -->
+                <div class="settings-section">
+                    <div class="section-title">分类管理</div>
+                    <div id="categoryManageList" class="category-manage-list">
+                        <!-- 由JS动态生成 -->
+                    </div>
+                    <button class="btn-secondary" onclick="addNewCat()">
+                        <i class="fas fa-plus"></i> 添加新分类
+                    </button>
+                </div>
+
+                <!-- 数据管理 -->
+                <div class="settings-section">
+                    <div class="section-title">数据管理</div>
+                    <button class="btn-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> 导出数据（JSON）
+                    </button>
+                    <button class="btn-secondary" onclick="importData()">
+                        <i class="fas fa-upload"></i> 导入数据（JSON）
+                    </button>
+                    <button class="btn-danger" onclick="clearAllData()">
+                        <i class="fas fa-trash"></i> 清除所有数据
+                    </button>
+                </div>
+
+                <!-- 关于 -->
+                <div class="settings-section about-section">
+                    <p>三宝AI记账 v1.0</p>
+                    <p>Made with ❤️ by 三宝 & 爸爸</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== AI记账对话框（遮罩层） ==================== -->
+        <div id="aiDialog" class="modal-overlay" style="display:none" onclick="closeAIDialog(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>AI智能记账</h3>
+                    <button class="modal-close" onclick="closeAIDialog()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="ai-hint">用文字描述一笔收支，AI帮你自动分类</p>
+                    <textarea id="aiInput" class="ai-input" placeholder="例如：中午吃饭花了28块&#10;打车去公司15块钱&#10;发了工资8000块&#10;买了一件衣服花了299"></textarea>
+                    
+                    <!-- 图片识别入口 -->
+                    <div class="ocr-section">
+                        <button class="ocr-btn" onclick="triggerOCRUpload()">
+                            <i class="fas fa-image"></i> 拍照或上传图片识别
+                        </button>
+                        <input type="file" id="ocrFileInput" accept="image/*" capture="environment" style="display:none" onchange="handleOCRImage(this)">
+                        <div id="ocrPreview" class="ocr-preview" style="display:none">
+                            <img id="ocrPreviewImg" class="ocr-preview-img">
+                            <span class="ocr-status" id="ocrStatus">识别中...</span>
+                        </div>
+                    </div>
+
+                    <div class="ai-examples">
+                        <span class="example-chip" onclick="fillAIExample(this)">中午吃饭28块</span>
+                        <span class="example-chip" onclick="fillAIExample(this)">打车15块钱</span>
+                        <span class="example-chip" onclick="fillAIExample(this)">发工资8000</span>
+                        <span class="example-chip" onclick="fillAIExample(this)">买衣服299</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeAIDialog()">取消</button>
+                    <button class="save-btn" onclick="handleParseAI()">识别并记账</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 编辑记录对话框 ==================== -->
+        <div id="editDialog" class="modal-overlay" style="display:none" onclick="closeEditDialog(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>编辑记录</h3>
+                    <button class="modal-close" onclick="closeEditDialog()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <!-- 金额 -->
+                    <div class="amount-input-container" style="margin:0 0 16px 0">
+                        <span class="currency-symbol">¥</span>
+                        <input type="text" id="editAmountInput" class="amount-input" placeholder="0.00" inputmode="decimal" style="font-size:32px">
+                    </div>
+
+                    <!-- 类型切换 -->
+                    <div class="type-toggle" style="margin-bottom:12px">
+                        <button class="type-btn expense active" onclick="setEditType('expense')">支出</button>
+                        <button class="type-btn income" onclick="setEditType('income')">收入</button>
+                    </div>
+
+                    <!-- 分类选择 -->
+                    <div class="section-title" style="margin-top:4px">选择分类</div>
+                    <div class="category-grid" id="editCategoryGrid">
+                    </div>
+
+                    <!-- 备注 -->
+                    <div class="remark-input" style="margin-top:12px">
+                        <i class="fas fa-pen"></i>
+                        <input type="text" id="editRemarkInput" placeholder="添加备注" maxlength="50">
+                    </div>
+
+                    <!-- 日期时间 -->
+                    <div class="date-picker" style="margin-bottom:8px">
+                        <i class="fas fa-calendar"></i>
+                        <input type="date" id="editDateInput">
+                    </div>
+                    <div class="time-picker" style="margin-bottom:0">
+                        <i class="fas fa-clock"></i>
+                        <input type="time" id="editTimeInput" step="1">
+                        <button class="time-now-btn" onclick="setEditCurrentTime()" title="设为当前时间">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="deleteFromEdit()" style="color:var(--expense);border-color:var(--expense)"><i class="fas fa-trash"></i> 删除</button>
+                    <button class="save-btn" onclick="handleEditSave()" style="flex:2"><i class="fas fa-check"></i> 保存修改</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 提示弹窗 ==================== -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/database.js"></script>
+    <script src="js/ai-parser.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js');
+        }
+    </script>
+</body>
+</html>
